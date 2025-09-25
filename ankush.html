@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mobile App Usage Study - Urban vs Rural Youth</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Global Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Navigation */
+        nav {
+            background-color: #2c3e50;
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+        
+        .nav-links li {
+            margin-left: 1.5rem;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .nav-links a:hover {
+            color: #3498db;
+        }
+        
+        /* Page Sections */
+        .page {
+            display: none;
+            min-height: calc(100vh - 140px);
+            padding: 2rem 0;
+        }
+        
+        .active {
+            display: block;
+        }
+        
+        /* Forms */
+        .form-container {
+            display: flex;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .form-left {
+            flex: 1;
+            padding: 2rem;
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .form-right {
+            flex: 1;
+            padding: 2rem;
+            background-color: #ecf0f1;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+        }
+        
+        .btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .form-switch {
+            margin-top: 1rem;
+            text-align: center;
+        }
+        
+        .form-switch a {
+            color: #3498db;
+            text-decoration: none;
+        }
+        
+        /* Home Page */
+        .hero {
+            text-align: center;
+            padding: 3rem 0;
+            background: linear-gradient(135deg, #3498db 0%, #2c3e50 100%);
+            color: white;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+        }
+        
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            margin: 2rem 0;
+        }
+        
+        .stat-item {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            text-align: center;
+            flex: 1;
+            min-width: 200px;
+            margin: 0 1rem 1rem;
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #3498db;
+            margin-bottom: 0.5rem;
+        }
+        
+        .comparison {
+            display: flex;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+        
+        .urban, .rural {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            margin: 0 1rem 1rem;
+        }
+        
+        .urban h3, .rural h3 {
+            color: #3498db;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 0.5rem;
+        }
+        
+        /* Charts Section */
+        .charts-section {
+            margin: 3rem 0;
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #2c3e50;
+        }
+        
+        .chart-container {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .chart-title {
+            text-align: center;
+            margin-bottom: 1rem;
+            color: #2c3e50;
+        }
+        
+        /* Footer */
+        footer {
+            background-color: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 1.5rem 0;
+            margin-top: 2rem;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .form-container {
+                flex-direction: column;
+            }
+            
+            .nav-links {
+                flex-direction: column;
+                display: none;
+            }
+            
+            .nav-links.show {
+                display: flex;
+            }
+            
+            .menu-toggle {
+                display: block;
+                cursor: pointer;
+                font-size: 1.5rem;
+            }
+            
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .chart-container {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="container nav-container">
+            <div class="logo">MobileUsageStudy</div>
+            <ul class="nav-links">
+                <li><a href="#" onclick="showPage('home')">Home</a></li>
+                <li><a href="#" onclick="showPage('login')">Login</a></li>
+                <li><a href="#" onclick="showPage('signup')">Sign Up</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Home Page -->
+    <div id="home" class="page active">
+        <div class="container">
+            <div class="hero">
+                <h1>Mobile App Usage: Urban vs Rural Youth</h1>
+                <p>A comprehensive study analyzing the differences in mobile application usage patterns between urban and rural youth populations.</p>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-number">76%</div>
+                    <p>Urban youth spend 4+ hours daily on mobile apps</p>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">58%</div>
+                    <p>Rural youth have access to high-speed internet</p>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">3.2x</div>
+                    <p>Urban youth use more social media apps than rural youth</p>
+                </div>
+            </div>
+            
+            <div class="comparison">
+                <div class="urban">
+                    <h3>Urban Youth Trends</h3>
+                    <ul>
+                        <li>Higher usage of social media and entertainment apps</li>
+                        <li>Greater access to high-speed mobile data</li>
+                        <li>More frequent app downloads and trials</li>
+                        <li>Preference for video streaming and gaming applications</li>
+                        <li>Higher engagement with e-commerce and food delivery apps</li>
+                    </ul>
+                </div>
+                
+                <div class="rural">
+                    <h3>Rural Youth Trends</h3>
+                    <ul>
+                        <li>More focused usage of communication and utility apps</li>
+                        <li>Higher reliance on messaging and calling applications</li>
+                        <li>Limited by data costs and connectivity issues</li>
+                        <li>Greater usage of educational and information-seeking apps</li>
+                        <li>Preference for offline-capable applications</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Charts Section -->
+            <div class="charts-section">
+                <h2 class="section-title">Data Visualization</h2>
+                
+                <div class="chart-grid">
+                    <div class="chart-container">
+                        <h3 class="chart-title">Daily Mobile App Usage (Hours)</h3>
+                        <canvas id="usageChart"></canvas>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <h3 class="chart-title">App Category Preferences</h3>
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <h3 class="chart-title">Internet Connectivity Comparison</h3>
+                        <canvas id="connectivityChart"></canvas>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <h3 class="chart-title">Social Media Usage</h3>
+                        <canvas id="socialMediaChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 2rem;">
+                <p>Interested in participating in our study?</p>
+                <button class="btn" onclick="showPage('signup')">Sign Up Now</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Page -->
+    <div id="login" class="page">
+        <div class="container">
+            <div class="form-container">
+                <div class="form-left">
+                    <h2>Welcome Back</h2>
+                    <p>Login to access your study dashboard and continue participating in our research on mobile app usage patterns.</p>
+                    <p>Your contribution helps us understand the digital divide between urban and rural youth.</p>
+                </div>
+                
+                <div class="form-right">
+                    <h2>Login to Your Account</h2>
+                    <form id="loginForm">
+                        <div class="form-group">
+                            <label for="loginEmail">Email Address</label>
+                            <input type="email" id="loginEmail" placeholder="Enter your email" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="loginPassword">Password</label>
+                            <input type="password" id="loginPassword" placeholder="Enter your password" required>
+                        </div>
+                        
+                        <button type="submit" class="btn">Login</button>
+                        
+                        <div class="form-switch">
+                            <p>Don't have an account? <a href="#" onclick="showPage('signup')">Sign Up</a></p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sign Up Page -->
+    <div id="signup" class="page">
+        <div class="container">
+            <div class="form-container">
+                <div class="form-left">
+                    <h2>Join Our Study</h2>
+                    <p>Sign up to participate in our groundbreaking research on mobile app usage among youth in urban and rural areas.</p>
+                    <p>Help us bridge the digital divide and create better mobile experiences for all.</p>
+                </div>
+                
+                <div class="form-right">
+                    <h2>Create an Account</h2>
+                    <form id="signupForm">
+                        <div class="form-group">
+                            <label for="signupName">Full Name</label>
+                            <input type="text" id="signupName" placeholder="Enter your full name" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="signupEmail">Email Address</label>
+                            <input type="email" id="signupEmail" placeholder="Enter your email" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="signupPassword">Password</label>
+                            <input type="password" id="signupPassword" placeholder="Create a password" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="location">Location Type</label>
+                            <select id="location" class="form-control" required>
+                                <option value="">Select your area type</option>
+                                <option value="urban">Urban</option>
+                                <option value="rural">Rural</option>
+                            </select>
+                        </div>
+                        
+                        <button type="submit" class="btn">Sign Up</button>
+                        
+                        <div class="form-switch">
+                            <p>Already have an account? <a href="#" onclick="showPage('login')">Login</a></p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2023 Mobile App Usage Study. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Page navigation
+        function showPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Show the requested page
+            document.getElementById(pageId).classList.add('active');
+        }
+        
+        // Form submission handling
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Login functionality would be implemented here with backend connection.');
+            // Normally would redirect to dashboard or home page
+            showPage('home');
+        });
+        
+        document.getElementById('signupForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Registration functionality would be implemented here with backend connection.');
+            // Normally would redirect to login or dashboard
+            showPage('home');
+        });
+        
+        // Initialize charts when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // Daily Usage Chart
+            const usageCtx = document.getElementById('usageChart').getContext('2d');
+            new Chart(usageCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['0-2 hours', '2-4 hours', '4-6 hours', '6+ hours'],
+                    datasets: [
+                        {
+                            label: 'Urban Youth',
+                            data: [12, 28, 42, 18],
+                            backgroundColor: 'rgba(52, 152, 219, 0.7)',
+                            borderColor: 'rgba(52, 152, 219, 1)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Rural Youth',
+                            data: [32, 38, 22, 8],
+                            backgroundColor: 'rgba(46, 204, 113, 0.7)',
+                            borderColor: 'rgba(46, 204, 113, 1)',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Percentage of Respondents'
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // App Category Chart
+            const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+            new Chart(categoryCtx, {
+                type: 'radar',
+                data: {
+                    labels: ['Social Media', 'Entertainment', 'Education', 'Utility', 'Gaming', 'E-commerce'],
+                    datasets: [
+                        {
+                            label: 'Urban Youth',
+                            data: [85, 78, 45, 60, 72, 68],
+                            backgroundColor: 'rgba(52, 152, 219, 0.2)',
+                            borderColor: 'rgba(52, 152, 219, 1)',
+                            borderWidth: 2
+                        },
+                        {
+                            label: 'Rural Youth',
+                            data: [65, 60, 70, 75, 55, 40],
+                            backgroundColor: 'rgba(46, 204, 113, 0.2)',
+                            borderColor: 'rgba(46, 204, 113, 1)',
+                            borderWidth: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        r: {
+                            angleLines: {
+                                display: true
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 100
+                        }
+                    }
+                }
+            });
+            
+            // Connectivity Chart
+            const connectivityCtx = document.getElementById('connectivityChart').getContext('2d');
+            new Chart(connectivityCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['High-Speed Internet', 'Limited Connectivity', 'No Regular Access'],
+                    datasets: [
+                        {
+                            data: [92, 7, 1],
+                            backgroundColor: [
+                                'rgba(52, 152, 219, 0.7)',
+                                'rgba(241, 196, 15, 0.7)',
+                                'rgba(231, 76, 60, 0.7)'
+                            ],
+                            borderColor: [
+                                'rgba(52, 152, 219, 1)',
+                                'rgba(241, 196, 15, 1)',
+                                'rgba(231, 76, 60, 1)'
+                            ],
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Urban Youth Internet Access'
+                        }
+                    }
+                }
+            });
+            
+            // Social Media Chart
+            const socialMediaCtx = document.getElementById('socialMediaChart').getContext('2d');
+            new Chart(socialMediaCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['High-Speed Internet', 'Limited Connectivity', 'No Regular Access'],
+                    datasets: [
+                        {
+                            data: [58, 32, 10],
+                            backgroundColor: [
+                                'rgba(46, 204, 113, 0.7)',
+                                'rgba(241, 196, 15, 0.7)',
+                                'rgba(231, 76, 60, 0.7)'
+                            ],
+                            borderColor: [
+                                'rgba(46, 204, 113, 1)',
+                                'rgba(241, 196, 15, 1)',
+                                'rgba(231, 76, 60, 1)'
+                            ],
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Rural Youth Internet Access'
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
